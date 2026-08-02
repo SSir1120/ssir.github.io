@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SJX - 个人主页</title>
+    <style>
+        :root {
+            --bg: #0a0e17;
+            --bg-card: #111827;
+            --bg-card-hover: #1a2235;
+            --accent: #00d4ff;
+            --accent2: #7c3aed;
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border: #1e293b;
+            --glow: 0 0 20px rgba(0, 212, 255, 0.15);
+            --glow-strong: 0 0 40px rgba(0, 212, 255, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 背景网格动画 */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, black 30%, transparent 70%);
+        }
+
+        /* 光晕背景 */
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.12;
+        }
+        .bg-orb-1 {
+            width: 600px;
+            height: 600px;
+            background: var(--accent);
+            top: -200px;
+            right: -150px;
+            animation: float 8s ease-in-out infinite;
+        }
+        .bg-orb-2 {
+            width: 400px;
+            height: 400px;
+            background: var(--accent2);
+            bottom: -100px;
+            left: -100px;
+            animation: float 10s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.05); }
+            66% { transform: translate(-20px, 20px) scale(0.95); }
+        }
+
+        /* 主容器 */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 24px 60px;
+        }
+
+        /* 导航 */
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            padding: 16px 0 40px;
+        }
+        .nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            letter-spacing: 1px;
+            transition: color 0.3s;
+            position: relative;
+        }
+        .nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--accent);
+            transition: width 0.3s;
+        }
+        .nav a:hover {
+            color: var(--accent);
+        }
+        .nav a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero 区域 */
+        .hero {
+            text-align: center;
+            padding: 60px 0 50px;
+        }
+        .hero-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 28px;
+            font-size: 40px;
+            font-weight: 700;
+            color: #fff;
+            box-shadow: var(--glow-strong);
+            position: relative;
+        }
+        .hero-avatar::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            opacity: 0.4;
+            filter: blur(8px);
+            z-index: -1;
+        }
+        .hero h1 {
+            font-size: 42px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #fff 20%, var(--accent) 80%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+        }
+        .hero .subtitle {
+            font-size: 18px;
+            color: var(--accent);
+            letter-spacing: 4px;
+            font-weight: 300;
+            margin-bottom: 8px;
+        }
+        .hero .tagline {
+            font-size: 14px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+
+        /* 分割线 */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 20px 0 48px;
+        }
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
+        }
+        .divider-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        /* 模块通用 */
+        .section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 36px;
+            margin-bottom: 24px;
+            backdrop-filter: blur(10px);
+            transition: border-color 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .section:hover {
+            border-color: rgba(0, 212, 255, 0.25);
+            box-shadow: var(--glow);
+        }
+        .section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        .section:hover::before {
+            opacity: 0.6;
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .section-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(124,58,237,0.15));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+        .section-num {
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 300;
+            letter-spacing: 2px;
+            margin-left: auto;
+        }
+
+        /* 个人介绍 */
+        .intro-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .intro-item {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            padding: 16px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 12px;
+            border: 1px solid transparent;
+            transition: border-color 0.3s, background 0.3s;
+        }
+        .intro-item:hover {
+            border-color: var(--border);
+            background: rgba(255,255,255,0.04);
+        }
+        .intro-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            margin-top: 6px;
+            flex-shrink: 0;
+            box-shadow: 0 0 8px var(--accent);
+        }
+        .intro-text h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            letter-spacing: 1px;
+        }
+        .intro-text p {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* 技能标签 */
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .skill-tag {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            letter-spacing: 1px;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            transition: all 0.3s;
+            cursor: default;
+        }
+        .skill-tag:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(0, 212, 255, 0.06);
+            box-shadow: 0 0 12px rgba(0, 212, 255, 0.1);
+        }
+        .skill-tag.primary {
+            border-color: rgba(0, 212, 255, 0.4);
+            color: var(--accent);
+            background: rgba(0, 212, 255, 0.08);
+        }
+
+        /* 联系方式 */
+        .contact-row {
+            display: flex;
+            gap: 24px;
+            align-items: stretch;
+            flex-wrap: wrap;
+        }
+        .contact-info {
+            flex: 1;
+            min-width: 260px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+        .contact-item:hover {
+            border-color: rgba(0, 212, 255, 0.3);
+            background: rgba(0, 212, 255, 0.03);
+        }
+        .contact-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(0,212,255,0.12), rgba(124,58,237,0.12));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .contact-detail .label {
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+        .contact-detail .value {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text);
+            word-break: break-all;
+        }
+        .contact-detail .value.copy-target {
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .contact-detail .value.copy-target:hover {
+            color: var(--accent);
+        }
+
+        /* 二维码区域 */
+        .qr-section {
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            padding: 24px 28px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            min-width: 200px;
+        }
+        .qr-wrapper {
+            position: relative;
+            padding: 10px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 0 24px rgba(0, 212, 255, 0.1);
+        }
+        .qr-wrapper canvas,
+        .qr-wrapper img {
+            display: block;
+            width: 160px;
+            height: 160px;
+        }
+        .qr-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-align: center;
+        }
+        .qr-wechat-id {
+            font-size: 14px;
+            color: var(--accent);
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 40px 0 20px;
+            color: var(--text-muted);
+            font-size: 12px;
+            letter-spacing: 2px;
+        }
+        .footer span {
+            color: var(--accent);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent);
+            color: var(--bg);
+            padding: 10px 28px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s, transform 0.4s;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(4px);
+        }
+
+        /* 响应式 */
+        @media (max-width: 640px) {
+            .container { padding: 24px 16px 40px; }
+            .hero h1 { font-size: 30px; }
+            .hero .subtitle { font-size: 15px; letter-spacing: 2px; }
+            .section { padding: 24px 20px; }
+            .intro-grid { grid-template-columns: 1fr; }
+            .contact-row { flex-direction: column; align-items: center; }
+            .qr-section { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 背景效果 -->
+    <div class="bg-grid"></div>
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">已复制到剪贴板 ✓</div>
+
+    <!-- 主容器 -->
+    <div class="container">
+
+        <!-- 导航 -->
+        <nav class="nav">
+            <a href="#about">关于</a>
+            <a href="#skills">技能</a>
+            <a href="#contact">联系</a>
+        </nav>
+
+        <!-- Hero -->
+        <section class="hero">
+            <div class="hero-avatar">S</div>
+            <p class="subtitle">SOFTWARE ENGINEER</p>
+            <h1>SJX</h1>
+            <p class="tagline">用代码构建世界 · 以逻辑创造价值</p>
+        </section>
+
+        <div class="divider">
+            <div class="divider-dot"></div>
+        </div>
+
+        <!-- 自我介绍 -->
+        <div class="section" id="about">
+            <div class="section-header">
+                <div class="section-icon">👤</div>
+                <span class="section-title">自我介绍</span>
+                <span class="section-num">01</span>
+            </div>
+            <div class="intro-grid">
+                <div class="intro-item">
+                    <div class="intro-dot"></div>
+                    <div class="intro-text">
+                        <h4>Who I Am</h4>
+                        <p>一名热爱编程的专业程序员，专注于软件开发与技术创新。追求简洁优雅的代码风格，致力于用技术解决实际问题。</p>
+                    </div>
+                </div>
+                <div class="intro-item">
+                    <div class="intro-dot"></div>
+                    <div class="intro-text">
+                        <h4>What I Do</h4>
+                        <p>全栈开发，涵盖前端、后端及系统架构设计。持续学习前沿技术，在实战中打磨工程能力，输出高质量的技术方案。</p>
+                    </div>
+                </div>
+                <div class="intro-item">
+                    <div class="intro-dot"></div>
+                    <div class="intro-text">
+                        <h4>My Philosophy</h4>
+                        <p>Keep it simple, make it work, then make it better. 坚信好的代码自己会说话，好的架构经得起时间考验。</p>
+                    </div>
+                </div>
+                <div class="intro-item">
+                    <div class="intro-dot"></div>
+                    <div class="intro-text">
+                        <h4>Beyond Code</h4>
+                        <p>热爱开源社区，关注技术趋势。业余时间喜欢探索新技术栈，也享受一杯咖啡 + 一本好书的宁静时光。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 技能 -->
+        <div class="section" id="skills">
+            <div class="section-header">
+                <div class="section-icon">⚡</div>
+                <span class="section-title">技术栈</span>
+                <span class="section-num">02</span>
+            </div>
+            <div class="skill-tags">
+                <span class="skill-tag primary">JavaScript</span>
+                <span class="skill-tag primary">TypeScript</span>
+                <span class="skill-tag primary">React</span>
+                <span class="skill-tag primary">Vue</span>
+                <span class="skill-tag">Node.js</span>
+                <span class="skill-tag">Python</span>
+                <span class="skill-tag">Go</span>
+                <span class="skill-tag">Rust</span>
+                <span class="skill-tag">Docker</span>
+                <span class="skill-tag">Kubernetes</span>
+                <span class="skill-tag">MySQL</span>
+                <span class="skill-tag">PostgreSQL</span>
+                <span class="skill-tag">MongoDB</span>
+                <span class="skill-tag">Redis</span>
+                <span class="skill-tag">GraphQL</span>
+                <span class="skill-tag">AWS</span>
+                <span class="skill-tag">Linux</span>
+                <span class="skill-tag">Git</span>
+                <span class="skill-tag">CI/CD</span>
+            </div>
+        </div>
+
+        <!-- 联系方式 -->
+        <div class="section" id="contact">
+            <div class="section-header">
+                <div class="section-icon">📬</div>
+                <span class="section-title">联系方式</span>
+                <span class="section-num">03</span>
+            </div>
+            <div class="contact-row">
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <div class="contact-icon">💬</div>
+                        <div class="contact-detail">
+                            <div class="label">WeChat</div>
+                            <div class="value copy-target" onclick="copyWechat()" title="点击复制微信号">llypsxh7</div>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">✉️</div>
+                        <div class="contact-detail">
+                            <div class="label">Location</div>
+                            <div class="value">China</div>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-icon">🌐</div>
+                        <div class="contact-detail">
+                            <div class="label">Status</div>
+                            <div class="value">Open to Connect</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 二维码 -->
+                <div class="qr-section">
+                    <div class="qr-wrapper">
+                        <canvas id="qrcode-canvas" width="160" height="160"></canvas>
+                    </div>
+                    <span class="qr-wechat-id">llypsxh7</span>
+                    <span class="qr-label">微信扫码添加</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>© 2026 <span>SJX</span> · Built with ❤️ and Code</p>
+        </footer>
+    </div>
+
+    <!-- QR Code 库 -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+    <!-- Toast 脚本 -->
+    <script>
+        // 生成微信二维码
+        (function() {
+            var container = document.getElementById('qrcode-canvas');
+            if (container && typeof QRCode !== 'undefined') {
+                new QRCode(container, {
+                    text: 'llypsxh7',
+                    width: 160,
+                    height: 160,
+                    colorDark: '#0a0e17',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } else if (container) {
+                // CDN 加载失败时的降级方案
+                var ctx = container.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, 160, 160);
+                ctx.fillStyle = '#0a0e17';
+                ctx.font = 'bold 14px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('WeChat', 80, 72);
+                ctx.font = '12px sans-serif';
+                ctx.fillStyle = '#555';
+                ctx.fillText('llypsxh7', 80, 95);
+                ctx.fillText('扫码添加', 80, 115);
+            }
+        })();
+
+        function copyWechat() {
+            navigator.clipboard.writeText('llypsxh7').then(function() {
+                var toast = document.getElementById('toast');
+                toast.classList.add('show');
+                setTimeout(function() { toast.classList.remove('show'); }, 2000);
+            }).catch(function() {
+                alert('微信号: llypsxh7');
+            });
+        }
+    </script>
+</body>
+</html>
